@@ -51,7 +51,7 @@ module.exports = async function activity(req, res) {
   const window = annualWindow(now);
   const login = process.env.GITHUB_USERNAME?.trim() || 'Sai-Deepan';
   const token = process.env.GITHUB_TOKEN?.trim();
-  const username = process.env.LEETCODE_USERNAME?.trim();
+  const username = (process.env.LEETCODE_USERNAME ?? 'deepan-sai').trim();
   const [githubResult, leetcodeResult] = await Promise.all([
     token && /^[a-z\d-]{1,39}$/i.test(login)
       ? githubCache(login, () => github(login, token, window, now))
