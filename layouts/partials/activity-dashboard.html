@@ -1,4 +1,5 @@
-<div class="activity-dashboard" data-activity-endpoint="{{ "api/activity" | relURL }}" aria-label="Developer activity" role="group">
+<section class="home-section activity-dashboard" data-activity-endpoint="{{ "api/activity" | relURL }}" aria-labelledby="activity-title">
+    <h2 id="activity-title">Developer Activity</h2>
     <p class="activity-sr" role="status" data-activity-status></p>
     <div data-activity-content aria-busy="true">
         <div class="activity-metrics" aria-hidden="true">
@@ -7,4 +8,4 @@
         <div class="activity-panel activity-skeleton activity-skeleton-calendar" aria-hidden="true"></div>
         <noscript><p class="activity-meta">Enable JavaScript to view live developer activity.</p></noscript>
     </div>
-</div>
+</section>
