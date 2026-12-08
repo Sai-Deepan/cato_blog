@@ -53,6 +53,20 @@ test('TryHackMe route caches public data and falls back after provider failures'
   await request();
   assert.equal(fetch.mock.callCount(), 6);
 
+  process.env.TRYHACKME_USERNAME = 'CatoTheYounger';
+  const deployedSnapshot = await request();
+  assert.equal(deployedSnapshot.code, 200);
+  assert.equal(deployedSnapshot.body.profile.status, 'snapshot');
+  assert.equal(deployedSnapshot.body.updatedAt, snapshot.updatedAt);
+  assert.equal(deployedSnapshot.body.profileUrl, snapshot.profile.profileUrl);
+  assert.equal(deployedSnapshot.body.badgeUrl, snapshot.profile.badgeUrl);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(deployedSnapshot.body.profile.data)),
+    Object.fromEntries(Object.entries(snapshot.profile).filter(([key]) => !key.endsWith('Url'))),
+  );
+  assert.equal(deployedSnapshot.body.rooms.data, undefined);
+  assert.equal(deployedSnapshot.body.badges.data, undefined);
+
   const originalSnapshot = { ...snapshot };
   Object.assign(snapshot, { username: 'snapshot-test', updatedAt: '2025-12-25', profile: { points: 42 } });
   t.after(() => {

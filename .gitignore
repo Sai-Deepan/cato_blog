@@ -57,5 +57,6 @@ next-env.d.ts
 /node_modules/
 .hugo_build.lock
 /hugo_stats.json
+/server/activity/.tryhackme-retry.json
 .vercel/
 .idea/

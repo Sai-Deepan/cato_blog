@@ -17,13 +17,10 @@
   }
 
   function history(title, result) {
+    const entries = result.data?.recent;
+    if (!entries?.length) return null;
     const panel = element('div', 'activity-panel');
     panel.append(element('h3', '', title));
-    const entries = result.data?.recent;
-    if (!entries?.length) {
-      panel.append(element('p', 'activity-meta', 'No dated entries available.'));
-      return panel;
-    }
     const list = element('ul');
     for (const entry of entries) {
       const item = element('li', '', entry.name + ' ');
@@ -43,7 +40,7 @@
       if (!response.ok) throw new Error('Activity unavailable');
       const result = await response.json();
       if (result.username) {
-        link.href = 'https://tryhackme.com/p/' + encodeURIComponent(result.username);
+        link.href = result.profileUrl;
         link.hidden = false;
       }
       if (!result.updatedAt) {
@@ -54,13 +51,25 @@
       }
 
       const profile = result.profile.data ?? {};
+      if (profile.topPercentage != null || profile.learningPath) {
+        const highlight = element('div', 'activity-panel exploit-tryhackme-highlight');
+        if (profile.topPercentage != null) {
+          highlight.append(element('span', 'activity-meta', 'GLOBAL STANDING'),
+            element('strong', '', 'Top ' + number.format(profile.topPercentage) + '%'));
+        }
+        if (profile.learningPath) {
+          highlight.append(element('p', 'activity-meta', 'Current learning path'),
+            element('p', '', profile.learningPath));
+        }
+        content.append(highlight);
+      }
       const metrics = element('dl', 'activity-metrics');
       for (const [name, value, suffix = ''] of [
         ['Global rank', profile.rank],
         ['Points', profile.points],
         ['Rooms completed', profile.roomsCompleted ?? result.rooms.data?.total],
         ['Badges', profile.badgeCount ?? result.badges.data?.total],
-        ['Streak', profile.streak, ' days'],
+        ['Current streak', profile.streak || undefined, ' days'],
         ['Level', profile.level],
         ['Percentile', profile.percentile, '%'],
       ]) {
@@ -72,13 +81,15 @@
       }
       if (metrics.childElementCount) content.append(metrics);
       const recent = element('div', 'exploit-tryhackme-history');
-      recent.append(history('Recently earned badges', result.badges), history('Recently completed rooms', result.rooms));
-      content.append(recent);
+      for (const panel of [history('Recently earned badges', result.badges), history('Recently completed rooms', result.rooms)]) {
+        if (panel) recent.append(panel);
+      }
+      if (recent.childElementCount) content.append(recent);
       const updated = element('time', '', time.format(new Date(result.updatedAt)));
       updated.dateTime = result.updatedAt;
       const sources = [result.profile.status, result.rooms.status, result.badges.status];
       const snapshotOnly = sources.includes('snapshot') && !sources.some((source) => ['ok', 'stale'].includes(source));
-      status.replaceChildren(snapshotOnly ? 'Snapshot from ' : 'Last successful sync ', updated);
+      status.replaceChildren(snapshotOnly ? 'Snapshot updated ' : 'Last successful sync ', updated);
       if (result.status === 'partial') status.append(' · Some data is cached or unavailable.');
     } catch {
       status.textContent = 'TryHackMe activity is temporarily unavailable.';

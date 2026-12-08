@@ -1,1 +1,19 @@
-{}
+{
+  "username": "CatoTheYounger",
+  "updatedAt": "2026-12-08T22:29:26.000Z",
+  "profile": {
+    "rank": 217399,
+    "topPercentage": 8,
+    "points": 5916,
+    "roomsCompleted": 89,
+    "badgeCount": 12,
+    "level": 8,
+    "streak": 0,
+    "longestStreak": 8,
+    "league": "Silver",
+    "capabilityScore": 35,
+    "learningPath": "AI Security",
+    "profileUrl": "https://tryhackme.com/p/CatoTheYounger",
+    "badgeUrl": "https://tryhackme-badges.s3.amazonaws.com/CatoTheYounger.png"
+  }
+}

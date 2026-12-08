@@ -3,6 +3,7 @@
     "gsap": "^3.15.0"
   },
   "scripts": {
+    "sync:tryhackme": "node scripts/sync-tryhackme.cjs",
     "editor": "node scripts/editor.cjs",
     "test:editor": "node --test scripts/editor.test.cjs scripts/editor-security.test.cjs",
     "build": "hugo",

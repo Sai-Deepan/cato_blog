@@ -18,6 +18,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Vercel-CDN-Cache-Control', 's-maxage=' + ttl);
   return res.status(200).json({
     username,
+    ...tryhackme.profileLinks(username),
     status: fresh ? 'ok' : synced.length ? 'partial' : 'unavailable',
     updatedAt: synced.at(-1),
     ...sections,

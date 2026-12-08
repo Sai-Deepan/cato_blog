@@ -28,11 +28,18 @@ function profile(data) {
   return {
     rank: number(stats?.globalRank, stats?.rank, user?.globalRank, user?.rank),
     points: number(stats?.points, stats?.totalPoints, user?.points),
-    roomsCompleted: number(stats?.roomsCompleted, stats?.completedRooms, stats?.completedRoomsCount, user?.roomsCompleted),
-    badgeCount: number(stats?.badgeCount, stats?.badgesCount, stats?.badges, user?.badgeCount),
+    roomsCompleted: number(stats?.roomsCompleted, stats?.completedRooms, stats?.completedRoomsCount, stats?.completedRoomCount, user?.roomsCompleted),
+    badgeCount: number(stats?.badgeCount, stats?.badgesCount, stats?.badges, stats?.totalBadges, user?.badgeCount),
     streak: number(stats?.streak?.current, stats?.streak, stats?.currentStreak, user?.streak),
     level: number(stats?.level?.number, stats?.level, user?.level) ?? label(stats?.level?.title, stats?.level, user?.level),
     percentile: number(stats?.percentile, user?.percentile),
+    topPercentage: number(stats?.topPercentage, stats?.topPercent, user?.topPercentage),
+    longestStreak: number(stats?.longestStreak, stats?.streak?.longest, user?.longestStreak),
+    league: label(stats?.league?.name, stats?.league, user?.league?.name, user?.league),
+    capabilityScore: number(stats?.capabilityScore, user?.capabilityScore),
+    learningPath: label(stats?.currentLearningPath?.title, stats?.currentLearningPath?.name,
+      stats?.currentLearningPath, user?.currentLearningPath?.title, user?.currentLearningPath?.name,
+      user?.currentLearningPath, stats?.learningPath?.title, stats?.learningPath),
   };
 }
 
@@ -59,29 +66,43 @@ function normalize(kind, input) {
   return Object.values(result).some((value) => value !== undefined) ? result : undefined;
 }
 
+async function fetchPublic(kind, username) {
+  const url = new URL('https://tryhackme.com/api/v2/' + routes[kind]);
+  url.searchParams.set('username', username);
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json' },
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+  });
+  if (response.status === 429 || (response.status === 503 && response.headers.has('retry-after'))) {
+    const retry = response.headers.get('retry-after');
+    const date = /^\d+$/.test(retry ?? '') ? Date.now() + Number(retry) * 1000 : Date.parse(retry);
+    const retryAt = Math.max(Date.now() + 3_600_000, Number.isFinite(date) ? date : 0);
+    throw Object.assign(new Error('TryHackMe returned HTTP ' + response.status), { retryAt });
+  }
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('TryHackMe returned an unavailable or non-JSON response (HTTP ' + response.status + ')');
+  }
+  return response.json();
+}
+
+function profileLinks(username) {
+  const handle = encodeURIComponent(username);
+  return {
+    profileUrl: 'https://tryhackme.com/p/' + handle,
+    badgeUrl: 'https://tryhackme-badges.s3.amazonaws.com/' + handle + '.png',
+  };
+}
+
 async function refresh(kind, username, entry) {
   try {
-    const url = new URL('https://tryhackme.com/api/v2/' + routes[kind]);
-    url.searchParams.set('username', username);
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
-    if (response.status === 429) {
-      const retry = response.headers.get('retry-after');
-      const date = /^\d+$/.test(retry ?? '') ? Date.now() + Number(retry) * 1000 : Date.parse(retry);
-      entry.expires = Math.max(Date.now() + 3_600_000, Number.isFinite(date) ? date : 0);
-      return;
-    }
-    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('TryHackMe unavailable');
-    const data = normalize(kind, await response.json());
+    const data = normalize(kind, await fetchPublic(kind, username));
     if (!data) throw new Error('TryHackMe response has no supported fields');
     entry.live = { data, updatedAt: new Date().toISOString() };
     entry.expires = Date.now() + DAY;
     entry.fresh = true;
-  } catch {
-    entry.expires = Date.now() + 300_000;
+  } catch (error) {
+    entry.expires = error.retryAt ?? Date.now() + 300_000;
   }
 }
 
@@ -108,3 +129,6 @@ module.exports = async function tryhackme(username) {
   const results = await Promise.all(kinds.map((kind) => load(kind, username)));
   return Object.fromEntries(kinds.map((kind, index) => [kind, results[index]]));
 };
+module.exports.fetchPublic = fetchPublic;
+module.exports.normalize = normalize;
+module.exports.profileLinks = profileLinks;
