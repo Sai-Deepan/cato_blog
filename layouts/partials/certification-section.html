@@ -1,5 +1,4 @@
-{{ $credentials := site.Data.credentials | default dict }}
-{{ $featured := where ($credentials.items | default slice) "featured" true }}
+{{ $approved := where (site.Data.credentials.items | default slice) "approved" true }}
 <section class="profile-section credentials" id="credentials" aria-labelledby="credentials-title" data-credentials>
     <div class="profile-section-heading">
         <div><p class="profile-kicker">05 / CONTINUING TO LEARN</p><h2 id="credentials-title">Licenses &amp; certifications<span>.</span></h2></div>
@@ -12,41 +11,52 @@
             <button type="button" data-kind="license" aria-pressed="false">Licenses</button>
         </div>
         <label class="credentials-issuer">Issuer
-            <select data-issuer><option value="all">All issuers</option>
-                {{ $issuers := $credentials.issuers | default slice }}
-                {{ range $featured }}{{ with .issuer }}{{ $issuers = $issuers | append . }}{{ end }}{{ end }}
-                {{ range ($issuers | uniq) }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+            <select data-issuer><option value="">All issuers</option>
+                {{ $issuers := slice }}
+                {{ range $approved }}{{ with .issuer }}{{ $issuers = $issuers | append . }}{{ end }}{{ end }}
+                {{ range sort ($issuers | uniq) }}<option value="{{ . }}">{{ . }}</option>{{ end }}
             </select>
         </label>
     </div>
-    <div class="credentials-gallery" aria-label="Featured credentials">
-        {{ range $index, $item := $featured }}
-        <article class="credential-card" data-kind="{{ .kind }}" data-issuer="{{ .issuer }}" aria-labelledby="credential-title-{{ $index }}">
+    <div class="credentials-gallery" aria-label="Credentials carousel">
+        {{ range $index, $item := $approved }}
+        <article class="credential-card" data-kind="{{ .kind | default "" }}" data-issuer="{{ .issuer | default "" }}" data-featured="{{ .featured }}" aria-labelledby="credential-title-{{ $index }}">
             <div class="credential-preview">
-                {{ with .image }}
-                <img src="{{ . | relURL }}" alt="{{ $item.title }} certificate" loading="lazy" width="960" height="680">
-                {{ else }}
-                <div class="credential-monogram" aria-hidden="true"><span>{{ with .issuer }}{{ . }}{{ else }}CREDENTIAL{{ end }}</span><strong>{{ .title }}</strong><span>DEEPAN SAI</span></div>
-                {{ end }}
+                <a class="credential-image-link" href="{{ .image | relURL }}" aria-label="Open full-size image of {{ .title }}">
+                    <img src="{{ .image | relURL }}" alt="{{ .title }} credential" loading="lazy" decoding="async" width="{{ .width }}" height="{{ .height }}">
+                </a>
+                <div class="credential-monogram" hidden><span>Image unavailable</span><strong>{{ .title }}</strong><span>DEEPAN SAI</span></div>
             </div>
             <div class="credential-copy">
-                <p class="profile-kicker">FEATURED / {{ if eq .kind "license" }}LICENSE{{ else }}CERTIFICATION{{ end }}</p>
+                {{ if or .featured .kind }}<p class="profile-kicker">{{ if .featured }}FEATURED{{ end }}{{ if and .featured .kind }} / {{ end }}{{ with .kind }}{{ upper . }}{{ end }}</p>{{ end }}
                 {{ with .issuer }}<p class="credential-provider">{{ . }}</p>{{ end }}
                 <h3 id="credential-title-{{ $index }}">{{ .title }}</h3>
-                {{ with .description }}<p class="credential-description">{{ . }}</p>{{ end }}
-                {{ with .issued }}<p class="credential-date">Issued {{ . }}</p>{{ end }}
-                {{ with .url }}<a class="profile-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">View credential <span aria-hidden="true">&#8599;</span></a>{{ end }}
+                {{ with .category }}<p class="credential-description">{{ . }}</p>{{ end }}
+                {{ with .issued }}<p class="credential-date">Issued <time datetime="{{ . }}">{{ . }}</time></p>{{ end }}
+                {{ with .credential_id }}<p class="credential-date">Credential ID {{ . }}</p>{{ end }}
+                {{ with .url }}<a class="profile-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">Verify credential <span aria-hidden="true">&#8599;</span></a>{{ end }}
             </div>
         </article>
+        {{ else }}
+        <p class="credentials-empty">No credentials have been approved for publication yet.</p>
         {{ end }}
-        <p class="credentials-empty" hidden>No featured credentials in this selection. Try another issuer or credential type.</p>
+        <p class="credentials-empty" data-filter-empty hidden>No credentials in this selection. Try another issuer or credential type.</p>
     </div>
     <div class="credentials-navigation" hidden>
         <p class="credentials-count" role="status" aria-live="polite" aria-atomic="true"></p>
         <div class="credentials-arrows"><button type="button" data-previous aria-label="Previous credential">&#8592;</button><button type="button" data-next aria-label="Next credential">&#8594;</button></div>
     </div>
-    <div class="credentials-footer"><p>The full collection, all in one place.</p>
-        {{ with $credentials.drive_url }}<a class="profile-button credentials-more" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="More certificates and licenses on Google Drive">more &gt;&gt;&gt;</a>
-        {{ else }}<button class="profile-button credentials-more" type="button" disabled title="Certificate collection link coming soon">more &gt;&gt;&gt;</button>{{ end }}
+    <div class="credentials-footer" hidden><p>Browse the published collection.</p>
+        <button class="profile-button credentials-more" type="button" data-all-credentials aria-pressed="false">more &gt;&gt;&gt;</button>
     </div>
+    <dialog class="credential-dialog" aria-label="Full-size credential">
+        <div class="credential-dialog-tools">
+            <p data-dialog-title></p>
+            <div class="credentials-arrows">
+                <button type="button" data-dialog-previous aria-label="Previous credential">&#8592;</button><button type="button" data-dialog-next aria-label="Next credential">&#8594;</button><button type="button" data-dialog-close aria-label="Close certificate" autofocus>&times;</button>
+            </div>
+        </div>
+        <img alt="" hidden>
+        <p data-dialog-error hidden>Certificate image unavailable.</p>
+    </dialog>
 </section>

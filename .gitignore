@@ -60,3 +60,10 @@ next-env.d.ts
 /server/activity/.tryhackme-retry.json
 .vercel/
 .idea/
+
+# Private certificate sync inputs, review files and working directories
+/.certificates-private/
+/.certificate-sync-*/
+*service-account*.json
+*google-credentials*.json
+__pycache__/
