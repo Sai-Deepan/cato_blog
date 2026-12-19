@@ -23,9 +23,17 @@
     let index = 0;
     let visible = [];
 
-    function render() {
+    let arrival;
+    function render(direction = 0) {
         const active = visible[index];
         cards.forEach(card => { card.hidden = card !== active; });
+        if (direction && active) {
+            arrival?.cancel();
+            arrival = window.portfolioMotion?.play(dialog.open ? dialogImage : active, [
+                { transform: 'translateX(' + direction * 7 + '%)', opacity: .56 },
+                { transform: 'translateX(0)', opacity: 1 }
+            ]);
+        }
         empty.hidden = Boolean(active);
         count.textContent = active
             ? `${String(index + 1).padStart(2, '0')} / ${String(visible.length).padStart(2, '0')} \u2014 ${active.querySelector('h3').textContent}`
@@ -46,7 +54,7 @@
             || (kind === 'all' ? card.dataset.featured === 'true' : card.dataset.kind === kind))
             && (!issuer.value || card.dataset.issuer === issuer.value));
         index = 0;
-        render();
+        render(1);
     }
 
     function selectKind(value) {
@@ -59,7 +67,7 @@
     function move(step) {
         if (visible.length < 2) return;
         index = (index + step + visible.length) % visible.length;
-        render();
+        render(step);
     }
 
     function arrowKey(event) {
@@ -70,6 +78,7 @@
 
     cards.forEach(card => {
         const link = card.querySelector('.credential-image-link');
+        link.draggable = false;
         const image = link.querySelector('img');
         const showFallback = () => {
             link.hidden = true;
@@ -110,18 +119,53 @@
         }
     });
 
-    let touchStart;
-    gallery.addEventListener('touchstart', event => {
-        touchStart = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
-    }, { passive: true });
-    gallery.addEventListener('touchend', event => {
-        if (!touchStart) return;
-        const dx = event.changedTouches[0].clientX - touchStart.x;
-        const dy = event.changedTouches[0].clientY - touchStart.y;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
-        touchStart = null;
-    }, { passive: true });
-    gallery.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+    // Capture only after horizontal intent. Vertical pans and pinch zoom stay native.
+    let drag;
+    let blockClick = false;
+    gallery.addEventListener('pointerdown', event => {
+        blockClick = false;
+        if (!event.isPrimary || event.button || visible.length < 2 ||
+            (event.pointerType === 'mouse' && !event.target.closest('.credential-preview'))) return;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, card: visible[index] };
+    });
+    gallery.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.active) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+            if (Math.abs(dx) < Math.abs(dy) * 1.3) { drag = null; return; }
+            drag.active = true;
+            gallery.setPointerCapture(event.pointerId);
+            gallery.classList.add('dragging');
+            arrival?.cancel();
+        }
+        if (!window.portfolioMotion?.reduced.matches) {
+            drag.card.style.translate = 90 * Math.tanh(dx / 120) + 'px 0';
+        }
+    });
+    function release(event) {
+        if (event.type === 'lostpointercapture' && event.target !== gallery) return;
+        if (drag?.id !== event.pointerId) return;
+        const { active, card, x } = drag;
+        drag = null;
+        if (!active) return;
+        gallery.classList.remove('dragging');
+        const offset = card.style.translate;
+        card.style.removeProperty('translate');
+        const dx = event.clientX - x;
+        blockClick = event.type === 'pointerup';
+        if (blockClick && Math.abs(dx) > 48) move(dx < 0 ? 1 : -1);
+        else if (offset) window.portfolioMotion?.play(card, [{ translate: offset }, { translate: '0px' }]);
+    }
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => gallery.addEventListener(type, release));
+    gallery.addEventListener('pointerleave', () => { if (!drag?.active) drag = null; });
+    gallery.addEventListener('click', event => {
+        if (!blockClick || !event.detail) return;
+        event.preventDefault();
+        event.stopPropagation();
+        blockClick = false;
+    }, true);
     section.classList.add('credentials-enhanced');
     section.querySelector('.credentials-tools').hidden = false;
     section.querySelector('.credentials-navigation').hidden = false;

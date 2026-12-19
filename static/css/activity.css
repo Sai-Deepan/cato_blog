@@ -133,13 +133,8 @@ button.activity-cell:hover, button.activity-cell:focus-visible { outline: 2px so
     .activity-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .activity-card { animation: activity-enter .3s ease-out; }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .activity-skeleton { animation: none; }
 }
 
-@keyframes activity-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes activity-placeholder { to { opacity: .55; } }

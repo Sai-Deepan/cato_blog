@@ -1,0 +1,151 @@
+/* Shared timing and travel. JS reads these values once per interaction system. */
+:root {
+    --step: 180ms;
+    --glide: 420ms;
+    --scene: 720ms;
+    --beat: 65ms;
+    --ease: cubic-bezier(.2,.78,.22,1);
+    --travel: 24px;
+    --arrival: 24vh;
+    --index-offset: 0px;
+}
+@media (max-width: 760px), (pointer: coarse) {
+    :root { --travel: 10px; --arrival: 16vh; --scene: 510ms; }
+}
+
+/* Never hold the page for load or script execution. */
+#loader { pointer-events: none; visibility: hidden; }
+.pointer-cursor, .follow-cursor { will-change: transform; }
+@media (min-width: 1120px) and (min-height: 680px) {
+    html:has(.profile-index) { --index-offset: 88px; scroll-padding-top: var(--index-offset); }
+    .home-page .profile-index {
+        position: sticky; top: 0; z-index: 5; background: #f5f5f5;
+    }
+    .profile-background-grid > div:first-child {
+        position: sticky; top: 120px; align-self: start;
+    }
+}
+:is(.profile-index,.navbar) a {
+    position: relative;
+    transition: color var(--step), background-color var(--step), opacity var(--step);
+}
+:is(.profile-index,.navbar) a::after {
+    content: ""; position: absolute; inset: auto 0 -1px; height: 2px;
+    background: #a56800; transform-origin: var(--edge,left);
+    transform: scaleX(0); transition: transform var(--glide) var(--ease);
+}
+:is(.profile-index,.navbar) a:is(:hover,:focus-visible,.active,[aria-current])::after {
+    transform: scaleX(1);
+}
+.home-page .profile-index a:hover { text-decoration: none; }
+.credentials-enhanced .credentials-gallery { touch-action: pan-y pinch-zoom; overflow: clip; }
+.credentials-enhanced .credential-image-link { user-select: none; }
+.credentials-enhanced .credential-image-link img { -webkit-user-drag: none; }
+.credentials-gallery.dragging, .credentials-gallery.dragging * { cursor: grabbing; user-select: none; }
+@media (pointer: coarse) {
+    .home-page .profile-project-controls button { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    @view-transition { navigation: auto; }
+    ::view-transition-group(root) { animation-duration: var(--step); }
+    ::view-transition-new(root) { animation: page-in var(--glide) var(--ease); }
+    #loader { animation: curtain var(--glide) var(--ease); }
+    html:has(:target) #loader { opacity: 0; }
+    .home-intro-copy > *, .research-hero h1, .reading-intro h1, .journal-intro h1, .exploit-intro h1 {
+        animation: typeset var(--scene) var(--ease) backwards;
+        animation-delay: calc(var(--beat) * var(--order, 1));
+    }
+    .home-intro-copy h1 { --order: 2; }
+    .home-intro-copy .home-lead { --order: 3; }
+    .home-intro-copy .profile-location { --order: 4; }
+    .home-intro-copy .home-actions { --order: 5; }
+    .home-page .home-intro h1 em, .research-page .research-hero h1 em {
+        background-repeat: no-repeat;
+        animation: mark var(--scene) var(--ease) var(--glide) backwards;
+    }
+    .profile-portrait, .research-atlas {
+        animation: frame-in var(--scene) var(--ease) var(--step) backwards;
+    }
+    .profile-disciplines details[open] .profile-discipline-content > *,
+    .profile-disciplines details[open] li, .research-lens > p {
+        animation: settle var(--glide) var(--ease) backwards;
+    }
+    .profile-disciplines details[open] li:nth-child(2) { animation-delay: var(--beat); }
+    .profile-disciplines details[open] li:nth-child(3) { animation-delay: calc(2 * var(--beat)); }
+    .profile-disciplines details[open] li:nth-child(n+4) { animation-delay: calc(3 * var(--beat)); }
+    :is(.home-button,.reading-button,.profile-button,button:where(:not(.activity-cell)),.socials a) {
+        transition: translate var(--glide) var(--ease), scale var(--step) var(--ease),
+                    background-color var(--step), color var(--step), opacity var(--step);
+    }
+    :is(.home-button,.reading-button,.profile-button,button:where(:not(.activity-cell)),.socials a):active { scale: .97; }
+    .credential-image-link { overflow: clip; }
+    .credential-preview img { transition: scale var(--scene) var(--ease); }
+    .credential-dialog[open] { animation: settle var(--glide) var(--ease); }
+    .experience-monogram, .socials img, .home-reading-number {
+        transition: translate var(--glide) var(--ease);
+    }
+    .experience-card:is(:hover,:focus-visible) .experience-monogram,
+    .socials a:is(:hover,:focus-visible) img { translate: 0 -3px; }
+    .home-reading-links a:is(:hover,:focus-visible) .home-reading-number { translate: 4px 0; }
+    .profile-project::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+        background: radial-gradient(260px at var(--x) var(--y), #fff5, transparent);
+        transition: opacity var(--glide);
+    }
+    .profile-project.lit::before { opacity: 1; }
+    .home-page .profile-project.lit { transform: perspective(1100px) rotateX(var(--pitch)) rotateY(var(--yaw)); }
+    @media (hover: hover) and (pointer: fine) {
+        .credential-image-link:hover img { scale: 1.028; }
+    }
+    @supports (animation-timeline: view()) {
+        .experience-list li, .profile-timeline { position: relative; }
+        .experience-list li::before, .profile-timeline::after {
+            content: ""; position: absolute; background: #a47b21; pointer-events: none;
+        }
+        .experience-list li::before { inset: -1px 0 auto; height: 1px; transform-origin: left; }
+        .profile-timeline::after { inset: 0 auto 0 -1px; width: 1px; transform-origin: top; }
+        .experience-list li::before { animation-name: rule-in; }
+        .profile-timeline::after { animation-name: connect; }
+        .experience-card-copy, .profile-timeline li, .home-reading-links > a { animation-name: settle; }
+        .activity-scroll, .activity-progress { animation-name: chart; }
+        .footer-grid { animation-name: close-page; }
+        .footer .hazard-strip { animation-name: rule-in; transform-origin: left; }
+        :is(.experience-card-copy,.profile-timeline li,.home-reading-links > a,.activity-scroll,
+            .activity-progress,.footer-grid,.footer .hazard-strip),
+        .experience-list li::before, .profile-timeline::after {
+            animation-duration: auto; animation-fill-mode: backwards;
+            animation-timeline: view(); animation-range: entry 0% entry-crossing var(--arrival);
+        }
+        .profile-timeline::after { animation-range: entry 0% entry 100%; }
+        .footer .hazard-strip, .activity-progress { animation-range: entry 0% entry 100%; }
+        .activity-scroll:focus-within, .activity-scroll:hover { animation: none; }
+        .home-intro { view-timeline: --hero; }
+        .home-intro-copy, .profile-portrait img, .research-orbit svg {
+            animation: recede linear both;
+            animation-timeline: --hero; animation-range: exit 0% exit 100%;
+        }
+        .profile-portrait img { animation-name: drift; }
+        .research-orbit svg { animation-timeline: view(); animation-name: orbit; }
+    }
+}
+@keyframes page-in { from { opacity: .45; translate: 0 5px; } }
+@keyframes curtain {
+    from { visibility: visible; clip-path: inset(0); }
+    to { visibility: visible; clip-path: inset(0 0 100%); }
+}
+@keyframes typeset { from { opacity: .35; translate: 0 var(--travel); clip-path: inset(0 0 28%); } to { clip-path: inset(-10%); } }
+@keyframes mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes frame-in { from { clip-path: inset(6% 0 8% 12%); scale: .98; } to { clip-path: inset(0); } }
+@keyframes recede { to { translate: 0 calc(-1 * var(--travel)); opacity: .7; } }
+@keyframes drift { to { translate: 0 6px; scale: .986; } }
+@keyframes orbit { to { rotate: 9deg; scale: .95; } }
+@keyframes connect { from { transform: scaleY(0); } }
+@keyframes rule-in { from { transform: scaleX(0); } }
+@keyframes settle { from { opacity: .64; translate: -9px 0; } }
+@keyframes chart { from { clip-path: inset(0 76% 0 0); } to { clip-path: inset(0); } }
+@keyframes close-page { from { translate: 0 var(--travel); opacity: .75; } }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

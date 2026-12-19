@@ -1,5 +1,7 @@
 :root { --bg: #111; --fg: #f2f2f2; }
-  * { cursor: none; }
+  html:not(.tracking) :is(.pointer-cursor, .follow-cursor) { display: none; }
+  .tracking :is(main, footer, nav) { cursor: none; }
+  .tracking :is(input, textarea) { cursor: text; }
 
   /* --- Pointer cursor: small brackets, snaps to mouse instantly --- */
   .pointer-cursor {

@@ -21,7 +21,7 @@
     <nav class="profile-index" aria-label="On this page">
         <span>ON THIS PAGE</span>
         <a href="#projects">Projects</a><a href="#experience">Experience</a>
-        <a href="#profile-toolkit">Toolkit</a><a href="#profile-background">Education &amp; certifications</a>
+        <a href="#profile-toolkit">Toolkit</a><a href="#profile-background">Education</a><a href="#credentials">Certifications</a>
         <a href="#activity-title">Activity</a><a href="#home-reading-title">Writing</a>
     </nav>
     <!-- Preserve bookmarks to the original homepage project section. -->
@@ -39,24 +39,26 @@
         <div class="profile-stack"><p class="profile-kicker">LANGUAGES & PLATFORMS</p><p>Python &middot; Rust &middot; SQL &middot; C / C++ &middot; Go</p><p>Linux &middot; BSD &middot; Windows &middot; macOS &middot; Android</p></div>
     </section>
     <section class="profile-section" id="profile-background" aria-labelledby="profile-background-title">
-        <div class="profile-section-heading">
-            <div>
-                <p class="profile-kicker">BACKGROUND</p>
-                <h2 id="profile-background-title">Learning. Building. Contributing.</h2>
-            </div>
-        </div>
         <div class="profile-background-grid">
             <div>
-                <h3 class="profile-subheading">Education</h3>
+                <p class="profile-kicker">BACKGROUND</p>
+                <h2 id="profile-background-title">Education</h2>
+            </div>
+            <div>
                 <ol class="profile-timeline">
                     <li><p class="profile-date">2025 &ndash; 2029</p><h4>Vellore Institute of Technology</h4><p>BTech Computer Science, AI / ML<br>Chennai</p><span class="profile-detail">CGPA: 8.7</span></li>
                     <li><p class="profile-date">2013 &ndash; 2025</p><h4>Don Bosco School of Excellence</h4><p>High school</p><span class="profile-detail">Grade: 90%</span></li>
                 </ol>
             </div>
-            <div class="profile-credentials" id="credentials">
-                <h3 class="profile-subheading" id="credentials-title">Certifications</h3>
-                <ul class="profile-tags"><li>PT1</li><li>OSWA</li><li>eWPTX</li></ul>
+        </div>
+    </section>
+    <section class="profile-section" id="credentials" aria-labelledby="credentials-title">
+        <div class="profile-section-heading">
+            <div>
+                <p class="profile-kicker">CONTINUING TO LEARN</p>
+                <h2 id="credentials-title">Licenses &amp; certifications</h2>
             </div>
+            <ul class="profile-tags"><li>PT1</li><li>OSWA</li><li>eWPTX</li></ul>
         </div>
         {{ partial "certification-section.html" . }}
     </section>

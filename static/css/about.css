@@ -59,18 +59,17 @@
 .profile-background-grid :is(li, article) > p:not(.profile-date) { font-size: 14px; line-height: 1.8; color: #4e5146; }
 .profile-detail { display: inline-block; font: 11px/1.5 var(--font-mono); color: #65685b; margin-top: 12px; }
 .profile-experience article { padding: 0 0 24px; margin-bottom: 24px; border-bottom: 1px solid #bfc1b5; }
-.profile-background-grid + .credentials { margin-top: 32px; }
-.profile-credentials .profile-subheading { margin-bottom: 0; }
+.profile-section-heading > .profile-tags { margin: 0; }
 .profile-project-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; color: #65685b; font: 11px/1.5 var(--font-mono); letter-spacing: .04em; }
 .profile-project-controls[hidden] { display: none; }
 .profile-project-controls > div { display: flex; gap: 6px; }
 .profile-project-controls button { width: 34px; height: 34px; border: 1px solid #bfc1b5; background: transparent; color: inherit; cursor: pointer; }
 .profile-project-controls button:disabled { opacity: .35; cursor: default; }
 .profile-project-controls button:focus-visible, .profile-project-list:focus-visible { outline: 3px solid #a56800; outline-offset: 3px; }
-.profile-project-list { position: relative; height: 440px; max-height: 65vh; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; border-top: 1px solid #bfc1b5; padding: 90px 14px; scrollbar-width: none; }
+.profile-project-list { position: relative; height: 440px; max-height: 65vh; overflow-y: auto; border-top: 1px solid #bfc1b5; padding: 90px 14px; scrollbar-width: none; }
 .profile-project-list::-webkit-scrollbar { display: none; }
-.profile-project { scroll-snap-align: center; opacity: .58; transform: scale(.96); transition: background .2s ease, opacity .28s ease, transform .28s ease; }
-.profile-project.is-centered { opacity: 1; transform: scale(1); background: #f0e7cf; }
+.profile-project { opacity: .82; transition: background var(--step), opacity var(--step), transform var(--glide) var(--ease); }
+.profile-project:is(.is-centered, :focus-within, :hover) { opacity: 1; background: #f0e7cf; }
 .profile-project { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 24px; padding: 36px 24px; border-bottom: 1px solid #bfc1b5; }
 .profile-project-feature { background: #f0e7cf; }
 .profile-project-number { font: 12px var(--font-mono); color: #65685b; padding-top: 3px; }

@@ -25,6 +25,10 @@
       if (!Number.isFinite(value)) continue;
       const item = element('div', 'activity-metric');
       const amount = element('dd', '', number.format(value) + unit);
+      if (className === 'activity-metrics') {
+        amount.dataset.total = value;
+        amount.dataset.unit = unit;
+      }
       if (detail) amount.append(element('span', 'activity-meta', detail));
       item.append(element('dt', '', label), amount);
       list.append(item);
@@ -41,11 +45,14 @@
     let tabbable = cells[0];
     const show = (cell) => {
       const box = cell.getBoundingClientRect();
-      tooltip.textContent = cell.getAttribute('aria-label');
+      const label = cell.getAttribute('aria-label');
+      if (tooltip.textContent !== label) tooltip.textContent = label;
       tooltip.hidden = false;
-      const left = box.left + (box.width - tooltip.offsetWidth) / 2;
-      tooltip.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - tooltip.offsetWidth - 8)) + 'px';
-      tooltip.style.top = (box.top > tooltip.offsetHeight + 8 ? box.top - tooltip.offsetHeight - 6 : box.bottom + 6) + 'px';
+      const width = tooltip.offsetWidth;
+      const height = tooltip.offsetHeight;
+      const left = box.left + (box.width - width) / 2;
+      tooltip.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8)) + 'px';
+      tooltip.style.top = (box.top > height + 8 ? box.top - height - 6 : box.bottom + 6) + 'px';
     };
     const hide = () => { tooltip.hidden = true; };
     grid.addEventListener('focusin', ({ target }) => {
@@ -75,10 +82,16 @@
       if ((step === -1 && weekday === 0) || (step === 1 && weekday === 6)) return;
       cells[index + step]?.focus();
     });
+    let pending;
     const reposition = () => {
-      const active = document.activeElement;
-      if (!tooltip.hidden && grid.contains(active)) show(active);
-      else hide();
+      if (tooltip.hidden) return;
+      pending ??= requestAnimationFrame(() => {
+        pending = null;
+        if (tooltip.hidden) return;
+        const active = document.activeElement;
+        if (grid.contains(active)) show(active);
+        else hide();
+      });
     };
     window.addEventListener('scroll', reposition, { capture: true, passive: true });
     window.addEventListener('resize', reposition, { passive: true });
@@ -249,6 +262,7 @@
       if (leetcode.status !== 'disabled') cards.push(leetcodeCard(leetcode));
       if (metrics.children.length) cards.unshift(metrics);
       content.replaceChildren(...cards);
+      window.portfolioMotion?.count(metrics);
       status.textContent = data || leetcode.data ? 'Developer activity loaded.' : 'Developer activity is temporarily unavailable.';
     } catch {
       content.replaceChildren(element('p', 'activity-panel activity-meta', 'Developer activity is temporarily unavailable.'));

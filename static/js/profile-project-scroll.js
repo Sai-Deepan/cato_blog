@@ -6,16 +6,16 @@
     const next = controls.querySelector('.profile-project-next');
     const cards = [...list.querySelectorAll('.profile-project')];
     const update = () => {
-        const center = list.getBoundingClientRect().top + list.clientHeight / 2;
+        const center = list.scrollTop + list.clientHeight / 2;
+        const overflow = list.scrollHeight - list.clientHeight;
         const activeIndex = cards.reduce((best, card, index) => {
-            const rect = card.getBoundingClientRect();
-            const distance = Math.abs(rect.top + rect.height / 2 - center);
+            const distance = Math.abs(card.offsetTop + card.offsetHeight / 2 - center);
             return distance < best.distance ? { index, distance } : best;
         }, { index: 0, distance: Infinity }).index;
         cards.forEach((card, index) => card.classList.toggle('is-centered', index === activeIndex));
         previous.disabled = activeIndex === 0;
         next.disabled = activeIndex === cards.length - 1;
-        controls.hidden = list.scrollHeight <= list.clientHeight + 1;
+        controls.hidden = overflow <= 1;
     };
     const move = direction => {
         const activeIndex = cards.findIndex(card => card.classList.contains('is-centered'));
@@ -24,7 +24,19 @@
     };
     previous.addEventListener('click', () => move(-1));
     next.addEventListener('click', () => move(1));
-    list.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    let pending;
+    function schedule() {
+        pending ??= requestAnimationFrame(() => {
+            pending = null;
+            update();
+        });
+    }
+    list.addEventListener('scroll', schedule, { passive: true });
+    if (window.ResizeObserver) {
+        const observer = new ResizeObserver(schedule);
+        [list, ...cards].forEach(item => observer.observe(item));
+    } else {
+        window.addEventListener('resize', schedule);
+    }
     update();
 })();
