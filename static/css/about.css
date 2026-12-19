@@ -1,4 +1,4 @@
-/* About page: natural scrolling, native disclosures, and scoped typography. */
+/* Profile and projects: natural scrolling, native disclosures, and scoped typography. */
 .profile-page { --profile-accent: #f5b126; max-width: 1440px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 80px) 80px; }
 .profile-page a { color: inherit; }
 .profile-page :is(a, summary):focus-visible { outline: 3px solid #a56800; outline-offset: 5px; }
@@ -59,6 +59,7 @@
 .profile-background-grid :is(li, article) > p:not(.profile-date) { font-size: 14px; line-height: 1.8; color: #4e5146; }
 .profile-detail { display: inline-block; font: 11px/1.5 var(--font-mono); color: #65685b; margin-top: 12px; }
 .profile-experience article { padding: 0 0 24px; margin-bottom: 24px; border-bottom: 1px solid #bfc1b5; }
+.profile-background-grid + .credentials { margin-top: 32px; }
 .profile-credentials .profile-subheading { margin-bottom: 0; }
 .profile-project-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; color: #65685b; font: 11px/1.5 var(--font-mono); letter-spacing: .04em; }
 .profile-project-controls[hidden] { display: none; }

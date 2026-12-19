@@ -1,42 +1,76 @@
 {{ define "main" }}
 <link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/about.css">
+<link rel="stylesheet" href="/css/credentials.css">
+<script defer src="/js/credentials.js"></script>
+<script defer src="/js/profile-project-scroll.js"></script>
 <link rel="stylesheet" href="/css/experience.css">
 <link rel="stylesheet" href="{{ "css/activity.css" | relURL }}">
 <script src="{{ "js/activity.js" | relURL }}" defer></script>
-<div class="home-page">
-    <section class="home-intro" aria-labelledby="home-title">
+<div class="home-page profile-page">
+    <section class="home-intro" id="profile-story" aria-labelledby="home-title">
         <div class="home-intro-copy">
             <p class="home-kicker"><span aria-hidden="true"></span> DEEPAN SAI / CATOTHEYOUNGER</p>
             <h1 id="home-title">Break it down.<br>Build it <em>better.</em></h1>
-            <p class="home-lead">Security research, systems engineering, and machine learning. A place for the things I build, investigate, and learn along the way.</p>
-            <div class="home-actions"><a class="home-button" href="#home-projects">Explore my projects <span aria-hidden="true">?</span></a><a class="home-button home-resume-button" href="/resume.pdf">Resume <span aria-hidden="true">&nearr;</span></a><a class="home-link" href="/about/">Meet the researcher <span aria-hidden="true">?</span></a></div>
+            <p class="home-lead">I&rsquo;m Deepan Sai, a computer science student at VIT Chennai specializing in AI and machine learning. I build open-source systems and explore security vulnerabilities and quantitative finance.</p>
+            <p class="profile-location">Chennai, India</p>
+            <div class="home-actions"><a class="home-button" href="#projects">Explore my projects <span aria-hidden="true">&darr;</span></a>{{ if fileExists "static/resume.pdf" }}<a class="home-button home-resume-button" href="/resume.pdf">Resume <span aria-hidden="true">&nearr;</span></a>{{ end }}</div>
         </div>
-        <aside class="home-system" aria-label="Areas of interest">
-            <div class="home-system-bar"><span><i></i><i></i><i></i></span> ~/research/workspace</div>
-            <div class="home-system-content"><p class="home-system-command">$ cat interests.txt</p><div class="home-system-row"><span>01</span><div><strong>Security</strong><p>Look beneath the surface.</p></div><span aria-hidden="true">?</span></div><div class="home-system-row"><span>02</span><div><strong>Systems</strong><p>Understand how it works.</p></div><span aria-hidden="true">?</span></div><div class="home-system-row"><span>03</span><div><strong>Intelligence</strong><p>Turn ideas into experiments.</p></div><span aria-hidden="true">?</span></div><p class="home-system-foot">Curiosity ? investigation ? iteration</p></div>
-        </aside>
+        <figure class="profile-portrait"><img src="/images/profile.jpg" alt="Portrait of Deepan Sai" width="960" height="1280" fetchpriority="high"><figcaption><span>DEEPAN SAI</span><span>HACKER / DEVELOPER / ML ENGINEER</span></figcaption></figure>
     </section>
-    <div class="home-topic-strip" aria-label="Research interests"><span>SECURITY RESEARCH</span><span aria-hidden="true">+</span><span>OPEN SOURCE SYSTEMS</span><span aria-hidden="true">+</span><span>MACHINE LEARNING</span></div>
-    <section class="home-section" id="home-projects" aria-labelledby="home-project-title">
-        <div class="home-section-heading"><div><p class="home-kicker">01 / THINGS I BUILD</p><h2 id="home-project-title">From idea to implementation.</h2></div><a class="home-link" href="/about/#projects">Project details <span aria-hidden="true">?</span></a></div>
-        <div class="home-project-grid">
-            <article class="home-project home-project-feature"><div class="home-card-top"><span>ANDROID / SECURITY</span><span>01</span></div><div class="home-project-glyph" aria-hidden="true">[ H_ ]</div><h3>Hackdroid</h3><p>A custom LineageOS distribution built for security testing on Android systems.</p><div class="home-project-bottom"><span class="home-status">Active development</span><span>LineageOS ? SELinux ? Magisk</span></div></article>
-            <article class="home-project"><div class="home-card-top"><span>BSD / SYSTEMS</span><span>02</span></div><div class="home-project-glyph" aria-hidden="true">{ B_ }</div><h3>BlackBSD</h3><p>A security-focused FreeBSD distribution for researchers.</p><div class="home-project-bottom"><span>FreeBSD</span></div></article>
-            <article class="home-project"><div class="home-card-top"><span>QUANT / RESEARCH</span><span>03</span></div><div class="home-project-glyph" aria-hidden="true">&lt; A_ &gt;</div><h3>Atlas Quant</h3><p>A platform for quantitative research and algorithmic trading.</p><div class="home-project-bottom"><span>Quantitative systems</span></div></article>
-        </div>
-    </section>
+    <nav class="profile-index" aria-label="On this page">
+        <span>ON THIS PAGE</span>
+        <a href="#projects">Projects</a><a href="#experience">Experience</a>
+        <a href="#profile-toolkit">Toolkit</a><a href="#profile-background">Education &amp; certifications</a>
+        <a href="#activity-title">Activity</a><a href="#home-reading-title">Writing</a>
+    </nav>
+    <!-- Preserve bookmarks to the original homepage project section. -->
+    <div id="home-projects">
+        <section class="profile-section" id="projects" aria-labelledby="profile-projects-title"><div class="profile-section-heading"><div><p class="profile-kicker">SELECTED PROJECTS</p><h2 id="profile-projects-title">Putting the ideas to work.</h2></div></div>{{ partial "profile-project-list.html" . }}</section>
+    </div>
     {{ partial "experience-section.html" . }}
+    <section class="profile-section" id="profile-toolkit" aria-labelledby="profile-toolkit-title"><div class="profile-section-heading"><div><p class="profile-kicker">AREAS OF INTEREST</p><h2 id="profile-toolkit-title">A toolkit, always evolving.</h2></div><p>Open a discipline to explore the details.</p></div>
+        <div class="profile-disciplines">
+            <details open><summary><span class="profile-number">01</span><h3>Security research</h3><span class="profile-disclosure" aria-hidden="true">+</span></summary><div class="profile-discipline-content"><p>Web application security, network security, penetration testing, and vulnerability assessment.</p><ul class="profile-tags" aria-label="Security interests"><li>Ethical hacking</li><li>Exploit development</li><li>Reverse engineering</li></ul><a class="profile-link" href="/exploits/">Visit the research archive <span aria-hidden="true">&nearr;</span></a></div></details>
+            <details><summary><span class="profile-number">02</span><h3>Machine learning</h3><span class="profile-disclosure" aria-hidden="true">+</span></summary><div class="profile-discipline-content"><p>Studying artificial intelligence and machine learning, experimenting with models, and exploring how data can inform practical software.</p><ul class="profile-tags" aria-label="Machine learning interests"><li>AI / ML</li><li>Python</li><li>Data analysis</li></ul></div></details>
+            <details><summary><span class="profile-number">03</span><h3>Systems engineering</h3><span class="profile-disclosure" aria-hidden="true">+</span></summary><div class="profile-discipline-content"><p>Exploring operating systems and open-source development, with an interest in Linux, BSD, and Android.</p><ul class="profile-tags" aria-label="Systems toolkit"><li>Linux</li><li>FreeBSD / NetBSD</li><li>Android</li><li>C / C++</li><li>Rust</li><li>Go</li></ul></div></details>
+            <details><summary><span class="profile-number">04</span><h3>Quantitative finance</h3><span class="profile-disclosure" aria-hidden="true">+</span></summary><div class="profile-discipline-content"><p>Exploring the intersection of programming, data analysis, and financial research through projects such as Atlas Quant.</p><ul class="profile-tags" aria-label="Quantitative interests"><li>Quantitative research</li><li>Algorithmic trading</li><li>Python / SQL</li></ul><a class="profile-link" href="#atlas">About Atlas Quant <span aria-hidden="true">&nearr;</span></a></div></details>
+        </div>
+        <div class="profile-stack"><p class="profile-kicker">LANGUAGES & PLATFORMS</p><p>Python &middot; Rust &middot; SQL &middot; C / C++ &middot; Go</p><p>Linux &middot; BSD &middot; Windows &middot; macOS &middot; Android</p></div>
+    </section>
+    <section class="profile-section" id="profile-background" aria-labelledby="profile-background-title">
+        <div class="profile-section-heading">
+            <div>
+                <p class="profile-kicker">BACKGROUND</p>
+                <h2 id="profile-background-title">Learning. Building. Contributing.</h2>
+            </div>
+        </div>
+        <div class="profile-background-grid">
+            <div>
+                <h3 class="profile-subheading">Education</h3>
+                <ol class="profile-timeline">
+                    <li><p class="profile-date">2025 &ndash; 2029</p><h4>Vellore Institute of Technology</h4><p>BTech Computer Science, AI / ML<br>Chennai</p><span class="profile-detail">CGPA: 8.7</span></li>
+                    <li><p class="profile-date">2013 &ndash; 2025</p><h4>Don Bosco School of Excellence</h4><p>High school</p><span class="profile-detail">Grade: 90%</span></li>
+                </ol>
+            </div>
+            <div class="profile-credentials" id="credentials">
+                <h3 class="profile-subheading" id="credentials-title">Certifications</h3>
+                <ul class="profile-tags"><li>PT1</li><li>OSWA</li><li>eWPTX</li></ul>
+            </div>
+        </div>
+        {{ partial "certification-section.html" . }}
+    </section>
     {{ partial "activity-dashboard.html" . }}
     <section class="home-section home-reading" aria-labelledby="home-reading-title">
-        <div><p class="home-kicker">02 / NOTES & INVESTIGATIONS</p><h2 id="home-reading-title">Follow the curiosity.</h2><p class="home-section-description">Explore the article collection, visit the exploit research archive, or get to know the person behind the projects.</p><a class="home-link" href="/articles/">Browse the article index <span aria-hidden="true">?</span></a></div>
-        <div class="home-reading-links"><a href="/articles/"><span class="home-reading-number">01</span><div><h3>Articles & technical notes</h3><p>Networking, security, and quantitative computing.</p></div><span aria-hidden="true">?</span></a><a href="/exploits/"><span class="home-reading-number">02</span><div><h3>Exploit research</h3><p>A dedicated archive for vulnerability write-ups.</p></div><span aria-hidden="true">?</span></a><a href="/about/"><span class="home-reading-number">03</span><div><h3>Behind the work</h3><p>My background, interests, and technical toolkit.</p></div><span aria-hidden="true">?</span></a></div>
+        <div><p class="home-kicker">NOTES &amp; INVESTIGATIONS</p><h2 id="home-reading-title">Follow the curiosity.</h2></div>
+        <div class="home-reading-links"><a href="/articles/"><span class="home-reading-number">01</span><div><h3>Articles & technical notes</h3><p>Networking, security, and quantitative computing.</p></div><span aria-hidden="true">&nearr;</span></a><a href="/exploits/"><span class="home-reading-number">02</span><div><h3>Exploit research</h3><p>A dedicated archive for vulnerability write-ups.</p></div><span aria-hidden="true">&nearr;</span></a><a href="/blog/"><span class="home-reading-number">03</span><div><h3>Blog</h3><p>Experiments and notes from my workbench.</p></div><span aria-hidden="true">&nearr;</span></a></div>
     </section>
     {{ $reading := slice }}
     {{ range where .Site.RegularPages "Section" "in" (slice "articles" "blog") }}{{ if gt (len (trim .Plain " \n\r\t")) 0 }}{{ $reading = $reading | append . }}{{ end }}{{ end }}
     {{ with first 3 (sort $reading "Date" "desc") }}
     <section class="home-section" aria-labelledby="home-latest-title"><div class="home-section-heading"><div><p class="home-kicker">FROM THE NOTEBOOK</p><h2 id="home-latest-title">Recent writing.</h2></div></div><div class="home-latest-grid">{{ range . }}<article><p class="home-kicker">{{ .Section }}</p><h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3><p>{{ .Description | default (.Summary | plainify | truncate 150) }}</p></article>{{ end }}</div></section>
     {{ end }}
-    <section class="home-contact" aria-labelledby="home-contact-title"><div><p class="home-kicker">GOOD WORK STARTS WITH A CONVERSATION</p><h2 id="home-contact-title">Have something interesting<br>in mind?</h2></div><a class="home-button" href="/contact/">Let?s talk <span aria-hidden="true">?</span></a></section>
+    <section class="home-contact" aria-labelledby="home-contact-title"><div><p class="home-kicker">GOOD WORK STARTS WITH A CONVERSATION</p><h2 id="home-contact-title">Have something interesting<br>in mind?</h2></div><a class="home-button" href="/contact/">Let&rsquo;s talk <span aria-hidden="true">&nearr;</span></a></section>
     <div class="home-hidden-link"><a href="/gallery/">Little moments <span aria-hidden="true">&nearr;</span></a></div>
 </div>
 {{ end }}

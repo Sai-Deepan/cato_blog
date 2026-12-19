@@ -4,11 +4,11 @@
     const output = document.getElementById('terminal-output');
     const closeButton = terminal?.querySelector('.terminal-close');
     if (!terminal || !input || !output) return;
-    const routes = { about: '/about/', projects: '/#home-projects', research: '/research/', articles: '/articles/', exploits: '/exploits/', blog: '/blog/', cves: '/cves/', contact: '/contact/' };
+    const routes = { about: '/#profile-story', projects: '/#projects', research: '/research/', articles: '/articles/', exploits: '/exploits/', blog: '/blog/', cves: '/cves/', contact: '/contact/' };
     const responses = {
         help: 'Commands: about, projects, research, articles, exploits, blog, cves, contact, whoami, clear.\nPress Escape to close.',
         whoami: 'Deepan Sai / CatoTheYounger\nSecurity research ? systems engineering ? machine learning',
-        resume: 'Visit About for my background and experience: /about/'
+        resume: 'Education: /#profile-background | Experience: /#experience'
     };
     let previousFocus;
     function closeTerminal() {

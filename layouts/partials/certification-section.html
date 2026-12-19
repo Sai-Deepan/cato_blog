@@ -1,9 +1,6 @@
 {{ $approved := where (site.Data.credentials.items | default slice) "approved" true }}
-<section class="profile-section credentials" id="credentials" aria-labelledby="credentials-title" data-credentials>
-    <div class="profile-section-heading">
-        <div><p class="profile-kicker">05 / CONTINUING TO LEARN</p><h2 id="credentials-title">Licenses &amp; certifications<span>.</span></h2></div>
-        <p>A selection of credentials.<br>Keep exploring. Keep learning.</p>
-    </div>
+{{ if $approved }}
+<div class="credentials" role="region" aria-label="Credential gallery" data-credentials>
     <div class="credentials-tools" hidden>
         <div class="credentials-kinds" role="group" aria-label="Credential type">
             <button type="button" data-kind="all" aria-pressed="true">All featured</button>
@@ -37,8 +34,6 @@
                 {{ with .url }}<a class="profile-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">Verify credential <span aria-hidden="true">&#8599;</span></a>{{ end }}
             </div>
         </article>
-        {{ else }}
-        <p class="credentials-empty">No credentials have been approved for publication yet.</p>
         {{ end }}
         <p class="credentials-empty" data-filter-empty hidden>No credentials in this selection. Try another issuer or credential type.</p>
     </div>
@@ -59,4 +54,5 @@
         <img alt="" hidden>
         <p data-dialog-error hidden>Certificate image unavailable.</p>
     </dialog>
-</section>
+</div>
+{{ end }}

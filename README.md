@@ -4,7 +4,7 @@ This portfolio uses Hugo. Run `hugo server` for local preview and `hugo --gc --m
 
 ## Google Drive certificates
 
-The About page reads `data/credentials.json` and displays WebP images from `static/certificates/`. The sync uses the service account with read-only Drive access and lists only descendants of the configured folder. Keep the folder private and grant the service account Viewer access. The script skips Drive shortcuts and reads only PDF, PNG, JPEG, and WebP sources. PDF previews use the first page.
+The homepage reads `data/credentials.json` and displays WebP images from `static/certificates/`. The sync uses the service account with read-only Drive access and lists only descendants of the configured folder. Keep the folder private and grant the service account Viewer access. The script skips Drive shortcuts and reads only PDF, PNG, JPEG, and WebP sources. PDF previews use the first page.
 
 ### Configure and review
 

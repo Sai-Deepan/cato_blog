@@ -25,11 +25,6 @@ url = "/"
 weight = 10
 
 [[menu.main]]
-name = "About"
-url = "/about/"
-weight = 20
-
-[[menu.main]]
 name = "Experience"
 url = "/experience/"
 weight = 25
